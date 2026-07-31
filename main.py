@@ -1,7 +1,8 @@
 from models import producto
+from  controllers import producto_controller
 
 def menu():
-    print("\nCRUD Productos pero sin validacion directa ")
+    print("\nCRUD Productos ")
     print("1. Listar productos")
     print("2. Crear producto")
     print("3. Editar producto")
@@ -11,7 +12,7 @@ def menu():
 def listar():
     productos = producto.obtener_todos()
     if not productos:
-        print("No hay productos registrados.")
+        print("No hay productos registrados de momento vaya a crear alguno")
     for p in productos:
         print(f"[{p['id']}] {p['nombre']} - ${p['precio']} - Stock: {p['stock']} - {p['categoria']}")
 
@@ -20,6 +21,10 @@ def crear():
     precio = input("Precio: ")
     stock = input("Stock: ")
     categoria = input("Categoria: ")
+    error = producto_controller.validar(nombre, precio, stock)
+    if error:
+        print(f"Error:  {error}") 
+        return
     producto.crear(nombre, float(precio), int(stock), categoria)
     print("Producto creado.")
 
@@ -31,13 +36,17 @@ def editar():
         return
     actual = producto.obtener_por_id(id)
     if not actual:
-        print("No existe un producto con ese ID.")
+        print("No existe un producto con ese ID revisa la lista antes de volver xd ")
         return
     print(f"Editando: {actual['nombre']} (deja vacio para mantener el valor actual)")
     nombre = input(f"Nombre [{actual['nombre']}]: ") or actual['nombre']
     precio = input(f"Precio [{actual['precio']}]: ") or actual['precio']
     stock = input(f"Stock [{actual['stock']}]: ") or actual['stock']
     categoria = input(f"Categoria [{actual['categoria']}]: ") or actual['categoria']
+    error = producto_controller.validar(nombre, precio, stock)
+    if error:
+        print(f"Error: {error}")
+        return
     producto.actualizar(id, nombre, float(precio), int(stock), categoria)
     print("Producto actualizado.")
 
